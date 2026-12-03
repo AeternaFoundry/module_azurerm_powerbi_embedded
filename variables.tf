@@ -24,6 +24,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.powerbi_embeddeds : (
+        can(regex("^[a-z][a-z0-9]{3,63}$", v.name))
+      )
+    ])
+    error_message = "must be between 4 and 64 characters in length and starts with a letter and contains only lowercase letters or numbers"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.powerbi_embeddeds : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -48,10 +56,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.powerbi_embeddeds : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.powerbi_embeddeds : (
         contains(["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"], v.sku_name)
       )
     ])
     error_message = "must be one of: A1, A2, A3, A4, A5, A6, A7, A8"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.powerbi_embeddeds : (
+        alltrue([for x in v.administrators : (can(regex("^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$", x))) || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", x)))])
+      )
+    ])
+    error_message = "any of: isn't a valid email address; must be a valid UUID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.powerbi_embeddeds : (
+        v.mode == null || (contains(["Gen1", "Gen2"], v.mode))
+      )
+    ])
+    error_message = "must be one of: Gen1, Gen2"
   }
   validation {
     condition = alltrue([
@@ -61,6 +93,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
