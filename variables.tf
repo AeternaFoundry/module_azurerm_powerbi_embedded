@@ -43,6 +43,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.powerbi_embeddeds : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.powerbi_embeddeds : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -78,7 +86,7 @@ EOT
         contains(["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"], v.sku_name)
       )
     ])
-    error_message = "must be one of: A1, A2, A3, A4, A5, A6, A7, A8"
+    error_message = "must be one of: \"A1\", \"A2\", \"A3\", \"A4\", \"A5\", \"A6\", \"A7\", \"A8\""
   }
   validation {
     condition = alltrue([
@@ -94,7 +102,7 @@ EOT
         v.mode == null || (contains(["Gen1", "Gen2"], v.mode))
       )
     ])
-    error_message = "must be one of: Gen1, Gen2"
+    error_message = "must be one of: \"Gen1\", \"Gen2\""
   }
   validation {
     condition = alltrue([
@@ -104,6 +112,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
